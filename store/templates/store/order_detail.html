@@ -1,0 +1,185 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order #{{ order.id }} | NexCart{% endblock %}
+
+{% block content %}
+<section class="order-detail-page">
+
+    <a href="{% url 'order_history' %}" class="order-detail-back">
+        ← Back to My Orders
+    </a>
+
+    <div class="order-detail-card">
+
+        <!-- Order Header -->
+        <div class="order-detail-header">
+            <div>
+                <span class="section-eyebrow">ORDER INFORMATION</span>
+                <h1>Order #{{ order.id }}<span>.</span></h1>
+                <p>Placed on {{ order.created_at|date:"d M Y, H:i" }}</p>
+            </div>
+
+            <span class="detail-status {% if order.status == 'Cancelled' %}cancelled{% endif %}">
+                {{ order.status }}
+            </span>
+        </div>
+
+        <!-- Order Tracking -->
+        <section class="detail-section">
+            <h2>Order Tracking</h2>
+
+            {% if order.status == 'Cancelled' %}
+
+                <div class="cancelled-notice">
+                    <span>✕</span>
+                    <div>
+                        <strong>Order Cancelled</strong>
+                        <p>This order has been cancelled.</p>
+                    </div>
+                </div>
+
+            {% else %}
+
+                <div class="tracking-timeline">
+
+                    <div class="tracking-step {% if current_step >= 1 %}completed{% endif %}">
+                        <div class="circle">1</div>
+                        <div class="step-info">
+                            <h3>Order Placed</h3>
+                            <p>Your order has been received.</p>
+                        </div>
+                    </div>
+
+                    <div class="tracking-step {% if current_step >= 2 %}completed{% endif %}">
+                        <div class="circle">2</div>
+                        <div class="step-info">
+                            <h3>Processing</h3>
+                            <p>Your order is being prepared.</p>
+                        </div>
+                    </div>
+
+                    <div class="tracking-step {% if current_step >= 3 %}completed{% endif %}">
+                        <div class="circle">3</div>
+                        <div class="step-info">
+                            <h3>Shipped</h3>
+                            <p>Your order is on its way.</p>
+                        </div>
+                    </div>
+
+                    <div class="tracking-step {% if current_step >= 4 %}completed{% endif %}">
+                        <div class="circle">4</div>
+                        <div class="step-info">
+                            <h3>Delivered</h3>
+                            <p>Your order has been delivered.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            {% endif %}
+        </section>
+
+        <!-- Customer Information -->
+        <section class="detail-section">
+            <h2>Customer Information</h2>
+
+            <div class="customer-info">
+
+                <div class="info-box">
+                    <span class="info-label">Customer Name</span>
+                    <strong class="info-value">{{ order.customer_name }}</strong>
+                </div>
+
+                <div class="info-box">
+                    <span class="info-label">Email Address</span>
+                    <strong class="info-value">{{ order.email }}</strong>
+                </div>
+
+                <div class="info-box">
+                    <span class="info-label">Phone Number</span>
+                    <strong class="info-value">{{ order.phone }}</strong>
+                </div>
+
+                <div class="info-box">
+                    <span class="info-label">Delivery Address</span>
+                    <strong class="info-value">{{ order.address }}</strong>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Ordered Products -->
+        <section class="detail-section">
+            <h2>Ordered Products</h2>
+
+            <div class="table-wrapper">
+                <table class="order-products-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in order_items %}
+                            <tr>
+                                <td class="product-name">
+                                    {% if item.product %}
+                                        {{ item.product.name }}
+                                    {% else %}
+                                        Product no longer available
+                                    {% endif %}
+                                </td>
+
+                                <td>₹{{ item.price|floatformat:2 }}</td>
+
+                                <td>{{ item.quantity }}</td>
+
+                                <td class="subtotal">
+                                    ₹{{ item.subtotal|floatformat:2 }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">
+                                    <div class="empty">
+                                        No products found for this order.
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Order Total -->
+        <div class="order-detail-total">
+            <span>Total Order Amount</span>
+            <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+        </div>
+
+        <!-- Cancel Order -->
+        {% if order.status == 'Pending' %}
+            <div class="cancel-order-section">
+                <div>
+                    <strong>Need to cancel this order?</strong>
+                    <p>Cancellation is available while the order is pending.</p>
+                </div>
+
+                <form method="POST" action="{% url 'cancel_order' order.id %}"
+                      onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                    {% csrf_token %}
+                    <button type="submit" class="cancel-order-button">
+                        Cancel Order
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}

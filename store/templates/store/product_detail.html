@@ -1,0 +1,267 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} | NexCart{% endblock %}
+
+{% block content %}
+<section class="detail-container">
+
+    <a href="{% url 'home' %}" class="detail-back-link">
+        ← Back to Products
+    </a>
+
+    <div class="detail-layout">
+
+        <div class="detail-image-panel">
+            {% if product.image %}
+                <img src="{{ product.image }}"
+                     alt="{{ product.name }}"
+                     class="detail-product-image">
+            {% else %}
+                <div class="detail-image-placeholder">
+                    <span>✦</span>
+                    <small>NEXCART</small>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-information">
+
+            <span class="detail-category">{{ product.category }}</span>
+
+            <h1>{{ product.name }}</h1>
+
+            {% if product.reviews.count > 0 %}
+                <div class="detail-rating">
+                    <span>★</span>
+                    <small>{{ product.reviews.count }} customer reviews</small>
+                </div>
+            {% endif %}
+
+            <div class="detail-price">₹{{ product.price }}</div>
+
+            <p class="detail-description">
+                {{ product.description }}
+            </p>
+
+            {% if product.stock > 0 %}
+                <p class="detail-stock available">
+                    <span></span> In Stock · {{ product.stock }} available
+                </p>
+            {% else %}
+                <p class="detail-stock unavailable">
+                    <span></span> Currently Out of Stock
+                </p>
+            {% endif %}
+
+            <div class="detail-divider"></div>
+
+            {% if product.stock > 0 %}
+                <form action="{% url 'add_to_cart' product.id %}"
+                      method="POST"
+                      class="detail-purchase-form">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="next"
+                           value="{{ request.get_full_path }}">
+
+                    <div class="detail-quantity">
+                        <label for="quantity">Quantity</label>
+                        <input type="number"
+                               id="quantity"
+                               name="quantity"
+                               value="1"
+                               min="1"
+                               max="{{ product.stock }}"
+                               required>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button type="submit" class="detail-cart-button">
+                            Add to Cart
+                        </button>
+
+                        <button type="submit"
+                                formaction="{% url 'buy_now' product.id %}"
+                                class="detail-buy-button">
+                            Buy Now →
+                        </button>
+                    </div>
+                </form>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <form action="{% url 'add_to_wishlist' product.id %}"
+                      method="POST"
+                      class="detail-wishlist-form">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="next"
+                           value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="detail-wishlist-button">
+                        ♡ Add to Wishlist
+                    </button>
+                </form>
+            {% else %}
+                <p class="detail-login-prompt">
+                    <a href="{% url 'login' %}">Login</a>
+                    to save this product to your wishlist.
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <section class="detail-reviews">
+
+        <div class="reviews-heading">
+            <div>
+                <span class="section-eyebrow">CUSTOMER FEEDBACK</span>
+                <h2>Customer Reviews<span>.</span></h2>
+            </div>
+
+            <span class="reviews-total">
+                {{ product.reviews.count }} reviews
+            </span>
+        </div>
+
+        <div class="reviews-list">
+
+            {% for review in product.reviews.all %}
+                <article class="review-card">
+
+                    <div class="review-card-header">
+                        <div>
+                            <h3>{{ review.user.username }}</h3>
+
+                            <span class="review-stars">
+                                {% for number in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        ★
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+
+                            <small>{{ review.rating }}/5</small>
+                        </div>
+
+                        {% if user == review.user %}
+                            <span class="your-review-label">
+                                Your Review
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <p>{{ review.comment }}</p>
+
+                    {% if user == review.user %}
+                        <div class="review-actions">
+
+                            <a href="{% url 'edit_review' review.id %}">
+                                Edit Review
+                            </a>
+
+                            <form action="{% url 'delete_review' review.id %}"
+                                  method="POST">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="review-delete-button">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
+                    {% endif %}
+
+                </article>
+            {% empty %}
+                <div class="no-reviews">
+                    <span>✦</span>
+                    <h3>No reviews yet</h3>
+                    <p>Be the first customer to share your experience.</p>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="review-form-panel">
+
+            {% if user.is_authenticated %}
+
+                {% if has_purchased %}
+
+                    <h3>
+                        {% if user_review %}
+                            Update Your Review
+                        {% else %}
+                            Share Your Experience
+                        {% endif %}
+                    </h3>
+
+                    <p>
+                        Your feedback helps other customers make better decisions.
+                    </p>
+
+                    <form action="{% url 'add_review' product.id %}"
+                          method="POST"
+                          class="review-form">
+
+                        {% csrf_token %}
+
+                        <label for="rating">Your Rating</label>
+
+                        <select name="rating" id="rating" required>
+                            <option value="">Select Rating</option>
+
+                            {% for number in "12345" %}
+                                <option value="{{ forloop.counter }}"
+                                    {% if user_review and user_review.rating == forloop.counter %}
+                                        selected
+                                    {% endif %}>
+                                    {{ forloop.counter }} Star{% if forloop.counter != 1 %}s{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        <label for="comment">Your Review</label>
+
+                        <textarea name="comment"
+                                  id="comment"
+                                  placeholder="Tell us about your experience..."
+                                  required>{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+
+                        <button type="submit">
+                            {% if user_review %}
+                                Update Review
+                            {% else %}
+                                Submit Review
+                            {% endif %}
+                        </button>
+
+                    </form>
+
+                {% else %}
+                    <p class="review-restriction">
+                        Reviews are available to customers who have purchased this product.
+                    </p>
+                {% endif %}
+
+            {% else %}
+                <p class="review-restriction">
+                    <a href="{% url 'login' %}">Login</a>
+                    to share your review.
+                </p>
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</section>
+{% endblock %}

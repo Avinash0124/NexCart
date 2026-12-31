@@ -1,0 +1,213 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout | NexCart{% endblock %}
+
+{% block content %}
+<section class="checkout-page">
+
+    <div class="checkout-heading">
+        <span class="section-eyebrow">ALMOST THERE</span>
+        <h1>Secure Checkout<span>.</span></h1>
+        <p>Complete your delivery details and review your order.</p>
+    </div>
+
+    <div class="checkout-layout">
+
+        <div class="checkout-main">
+
+            <!-- Coupon section -->
+            <section class="checkout-panel coupon-panel">
+
+                <div class="checkout-section-heading">
+                    <span class="checkout-icon">✦</span>
+                    <div>
+                        <h2>Special Offers</h2>
+                        <p>Save more with an eligible coupon.</p>
+                    </div>
+                </div>
+
+                <div class="coupon-info">
+                    <p><strong>SAVE10</strong> — 10% OFF on orders of ₹1,000 or more.</p>
+                    <p><strong>SAVE20</strong> — 20% OFF on orders of ₹2,000 or more.</p>
+                    <small>Available once per customer on their first successful order.</small>
+                </div>
+
+                {% if coupon_code %}
+
+                    <div class="applied-coupon">
+                        <div>
+                            <span>Applied Coupon</span>
+                            <strong>{{ coupon_code }}</strong>
+                        </div>
+
+                        <strong class="checkout-discount">
+                            -₹{{ discount }}
+                        </strong>
+                    </div>
+
+                    <form method="POST" action="{% url 'checkout' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="remove_coupon" value="1">
+
+                        <button type="submit" class="remove-coupon-button">
+                            Remove Coupon
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <form method="POST"
+                          action="{% url 'checkout' %}"
+                          class="coupon-form">
+
+                        {% csrf_token %}
+
+                        <label for="coupon_code">Coupon Code</label>
+
+                        <div class="coupon-input-group">
+                            <input type="text"
+                                   name="coupon_code"
+                                   id="coupon_code"
+                                   placeholder="Enter SAVE10 or SAVE20">
+
+                            <button type="submit"
+                                    name="apply_coupon"
+                                    value="1">
+                                Apply
+                            </button>
+                        </div>
+
+                    </form>
+
+                {% endif %}
+
+            </section>
+
+            <!-- Customer details -->
+            <section class="checkout-panel customer-panel">
+
+                <div class="checkout-section-heading">
+                    <span class="checkout-icon">01</span>
+                    <div>
+                        <h2>Delivery Information</h2>
+                        <p>Where should we deliver your order?</p>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'checkout' %}"
+                      class="checkout-form">
+
+                    {% csrf_token %}
+
+                    <div class="checkout-form-group">
+                        <label for="customer_name">Full Name</label>
+                        <input type="text"
+                               id="customer_name"
+                               name="customer_name"
+                               placeholder="Enter your full name"
+                               required>
+                    </div>
+
+                    <div class="checkout-form-grid">
+
+                        <div class="checkout-form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   placeholder="you@example.com"
+                                   required>
+                        </div>
+
+                        <div class="checkout-form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel"
+                                   id="phone"
+                                   name="phone"
+                                   placeholder="Enter phone number"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <div class="checkout-form-group">
+                        <label for="address">Delivery Address</label>
+                        <textarea id="address"
+                                  name="address"
+                                  placeholder="Enter your complete delivery address"
+                                  required></textarea>
+                    </div>
+
+                    <button type="submit" class="place-order-button">
+                        Place Order →
+                    </button>
+
+                </form>
+
+            </section>
+
+            <a href="{% url 'view_cart' %}" class="checkout-back-link">
+                ← Return to Shopping Cart
+            </a>
+
+        </div>
+
+        <!-- Order summary -->
+        <aside class="checkout-summary">
+
+            <span class="section-eyebrow">YOUR PURCHASE</span>
+            <h2>Order Summary</h2>
+
+            <div class="checkout-summary-items">
+
+                {% for item in cart_items %}
+                    <div class="checkout-summary-item">
+                        <div>
+                            <strong>{{ item.product.name }}</strong>
+                            <small>Quantity: {{ item.quantity }}</small>
+                        </div>
+
+                        <span>₹{{ item.subtotal }}</span>
+                    </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="checkout-summary-divider"></div>
+
+            <div class="checkout-total-row">
+                <span>Subtotal</span>
+                <span>₹{{ total }}</span>
+            </div>
+
+            {% if coupon_code %}
+                <div class="checkout-total-row">
+                    <span>Coupon</span>
+                    <strong>{{ coupon_code }}</strong>
+                </div>
+            {% endif %}
+
+            <div class="checkout-total-row discount-row">
+                <span>Discount</span>
+                <span>-₹{{ discount }}</span>
+            </div>
+
+            <div class="checkout-summary-divider"></div>
+
+            <div class="checkout-final-total">
+                <strong>Final Total</strong>
+                <strong>₹{{ final_total }}</strong>
+            </div>
+
+            <div class="checkout-trust-note">
+                <span>✓</span>
+                Review your details before placing the order.
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+{% endblock %}

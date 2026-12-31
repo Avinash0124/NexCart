@@ -1,0 +1,251 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}NexCart | Shop Smarter{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="hero-content">
+        <span class="hero-label">THE NEXCART COLLECTION</span>
+
+        <h1>Find what you need.<br>
+            <span>Love what you get.</span>
+        </h1>
+
+        <p>
+            Discover quality products across electronics, fashion,
+            accessories and more.
+        </p>
+
+        <a href="#products" class="hero-button">Explore Products <span>→</span></a>
+    </div>
+
+    <div class="hero-decoration">
+        <div class="hero-circle"></div>
+        <div class="hero-product-symbol">N</div>
+        <span class="hero-decoration-caption">SHOP DIFFERENTLY.</span>
+    </div>
+</section>
+
+<section class="benefits-strip">
+    <div>
+        <span class="benefit-icon">✦</span>
+        <span>Curated Products</span>
+    </div>
+    <div>
+        <span class="benefit-icon">✓</span>
+        <span>Secure Shopping</span>
+    </div>
+    <div>
+        <span class="benefit-icon">↗</span>
+        <span>Easy Ordering</span>
+    </div>
+</section>
+
+<section class="products-section" id="products">
+
+    <div class="section-heading">
+        <div>
+            <span class="section-eyebrow">OUR COLLECTION</span>
+            <h2>Explore Products<span>.</span></h2>
+            <p>Find something worth adding to your collection.</p>
+        </div>
+    </div>
+
+    <form method="GET" action="{% url 'home' %}" class="product-filters">
+
+        <div class="search-control">
+            <span>⌕</span>
+            <input
+                type="text"
+                name="search"
+                placeholder="Search products..."
+                value="{{ search_query }}"
+            >
+        </div>
+
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for category in categories %}
+                <option value="{{ category }}"
+                    {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <select name="sort">
+            <option value="">Default Sorting</option>
+            <option value="price_low"
+                {% if sort_by == 'price_low' %}selected{% endif %}>
+                Price: Low to High
+            </option>
+            <option value="price_high"
+                {% if sort_by == 'price_high' %}selected{% endif %}>
+                Price: High to Low
+            </option>
+            <option value="newest"
+                {% if sort_by == 'newest' %}selected{% endif %}>
+                Newest First
+            </option>
+        </select>
+
+        <button type="submit">Apply Filters</button>
+    </form>
+
+    <div class="product-results-heading">
+        <h3>Available Products</h3>
+        <span>Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+    </div>
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+            <article class="product-card">
+
+                <div class="product-image-container">
+                    {% if product.image %}
+                        <img src="{{ product.image }}" alt="{{ product.name }}"
+                             class="product-image">
+                    {% else %}
+                        <div class="product-placeholder">
+                            <span>✦</span>
+                            <small>NEXCART</small>
+                        </div>
+                    {% endif %}
+
+                    {% if product.stock <= 0 %}
+                        <span class="product-stock-badge sold-out">Sold Out</span>
+                    {% elif product.stock <= 5 %}
+                        <span class="product-stock-badge limited-stock">Only {{ product.stock }} left</span>
+                    {% endif %}
+                </div>
+
+                <div class="product-card-content">
+
+                    <p class="product-category">{{ product.category }}</p>
+
+                    <h3 class="product-name">{{ product.name }}</h3>
+
+                    {% if product.review_count > 0 %}
+                        <div class="product-rating">
+                            <span>★</span>
+                            <strong>{{ product.average_rating|floatformat:1 }}</strong>
+                            <small>({{ product.review_count }} reviews)</small>
+                        </div>
+                    {% else %}
+                        <div class="product-rating no-rating">
+                            No reviews yet
+                        </div>
+                    {% endif %}
+
+                    <p class="product-description">
+                        {{ product.description|truncatechars:90 }}
+                    </p>
+
+                    <div class="product-price-row">
+                        <span class="product-price">₹{{ product.price }}</span>
+                        <a href="{% url 'product_detail' product.id %}"
+                           class="product-details-link">
+                            Details →
+                        </a>
+                    </div>
+
+                    {% if product.stock > 0 %}
+
+                        <form action="{% url 'add_to_cart' product.id %}"
+                              method="POST" class="product-cart-form">
+
+                            {% csrf_token %}
+
+                            <div class="quantity-control">
+                                <label for="quantity-{{ product.id }}">Qty</label>
+                                <input
+                                    type="number"
+                                    id="quantity-{{ product.id }}"
+                                    name="quantity"
+                                    value="1"
+                                    min="1"
+                                    max="{{ product.stock }}"
+                                    required
+                                >
+                            </div>
+
+                            <input type="hidden" name="next"
+                                   value="{{ request.get_full_path }}">
+
+                            <button type="submit" class="add-cart-button">
+                                Add to Cart
+                            </button>
+
+                            <button type="submit"
+                                    formaction="{% url 'buy_now' product.id %}"
+                                    class="buy-now-button">
+                                Buy Now
+                            </button>
+
+                        </form>
+
+                    {% else %}
+                        <button type="button" class="unavailable-button" disabled>
+                            Currently Unavailable
+                        </button>
+                    {% endif %}
+
+                    {% if user.is_authenticated %}
+                        <form action="{% url 'add_to_wishlist' product.id %}"
+                              method="POST" class="wishlist-form">
+                            {% csrf_token %}
+                            <button type="submit" class="wishlist-button">
+                                ♡ Add to Wishlist
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="wishlist-login">
+                            Login to save this product
+                        </a>
+                    {% endif %}
+
+                </div>
+            </article>
+
+        {% empty %}
+
+            <div class="empty-products">
+                <span>⌕</span>
+                <h3>No products found</h3>
+                <p>Try a different search term or category.</p>
+                <a href="{% url 'home' %}">Clear Filters</a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% if products.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Product pages">
+
+            {% if products.has_previous %}
+                <a href="?search={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort_by|urlencode }}&page={{ products.previous_page_number }}">
+                    ← Previous
+                </a>
+            {% endif %}
+
+            <span>
+                Page {{ products.number }} of {{ products.paginator.num_pages }}
+            </span>
+
+            {% if products.has_next %}
+                <a href="?search={{ search_query|urlencode }}&category={{ selected_category|urlencode }}&sort={{ sort_by|urlencode }}&page={{ products.next_page_number }}">
+                    Next →
+                </a>
+            {% endif %}
+
+        </nav>
+    {% endif %}
+
+</section>
+
+{% endblock %}

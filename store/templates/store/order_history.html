@@ -1,0 +1,111 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Orders | NexCart{% endblock %}
+
+{% block content %}
+<section class="orders-page">
+
+    <div class="orders-heading">
+        <div>
+            <span class="section-eyebrow">YOUR ACCOUNT</span>
+            <h1>My Orders<span>.</span></h1>
+            <p>Track your purchases and review your order history.</p>
+        </div>
+        <a href="{% url 'home' %}" class="orders-shop-button">
+            Continue Shopping →
+        </a>
+    </div>
+
+    <div class="order-summary">
+
+        <div class="summary-card">
+            <span class="summary-icon">▤</span>
+            <div>
+                <h3>{{ total_orders }}</h3>
+                <p>Total Orders</p>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <span class="summary-icon">₹</span>
+            <div>
+                <h3>₹{{ total_spent|floatformat:2 }}</h3>
+                <p>Total Amount Spent</p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="orders-list-heading">
+        <h2>Recent Orders</h2>
+        <span>{{ total_orders }} order{{ total_orders|pluralize }}</span>
+    </div>
+
+    {% for order in orders %}
+
+        <article class="order-card">
+
+            <div class="order-card-header">
+                <div>
+                    <span class="order-reference">ORDER #{{ order.id }}</span>
+                    <h3>Placed on {{ order.created_at|date:"d M Y" }}</h3>
+                </div>
+
+                <span class="status {% if order.status == 'Cancelled' %}cancelled{% endif %}">
+                    {{ order.status }}
+                </span>
+            </div>
+
+            <div class="order-items">
+
+                {% for item in order.items.all %}
+
+                    <div class="order-item">
+                        <div class="order-item-info">
+                            <strong>
+                                {% if item.product %}
+                                    {{ item.product.name }}
+                                {% else %}
+                                    Product no longer available
+                                {% endif %}
+                            </strong>
+                            <span>Quantity: {{ item.quantity }}</span>
+                        </div>
+
+                        <strong class="order-item-price">
+                            ₹{{ item.price|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="order-card-footer">
+                <div class="order-total">
+                    <span>Order Total</span>
+                    <strong>₹{{ order.total_amount|floatformat:2 }}</strong>
+                </div>
+
+                <a href="{% url 'order_detail' order.id %}" class="details-btn">
+                    View Order Details →
+                </a>
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty">
+            <div class="empty-order-icon">▤</div>
+            <h3>No orders yet</h3>
+            <p>Your purchases will appear here once you place an order.</p>
+            <a href="{% url 'home' %}" class="orders-shop-button">
+                Explore Products →
+            </a>
+        </div>
+
+    {% endfor %}
+
+</section>
+{% endblock %}

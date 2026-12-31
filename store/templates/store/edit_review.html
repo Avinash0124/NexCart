@@ -1,0 +1,65 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Edit Review | NexCart{% endblock %}
+
+{% block content %}
+<section class="review-edit-page">
+
+    <div class="review-edit-card">
+
+        <span class="section-eyebrow">YOUR FEEDBACK</span>
+
+        <h1>Edit Your Review<span>.</span></h1>
+
+        <p class="review-edit-description">
+            Update your thoughts and rating for this product.
+        </p>
+
+        <div class="review-product-reference">
+            <span>REVIEWING</span>
+            <strong>{{ review.product.name }}</strong>
+        </div>
+
+        <form method="POST" class="review-edit-form">
+            {% csrf_token %}
+
+            <div class="review-edit-field">
+                <label for="rating">Your Rating</label>
+
+                <select name="rating" id="rating" required>
+                    <option value="1" {% if review.rating == 1 %}selected{% endif %}>⭐ 1 - Poor</option>
+                    <option value="2" {% if review.rating == 2 %}selected{% endif %}>⭐⭐ 2 - Fair</option>
+                    <option value="3" {% if review.rating == 3 %}selected{% endif %}>⭐⭐⭐ 3 - Good</option>
+                    <option value="4" {% if review.rating == 4 %}selected{% endif %}>⭐⭐⭐⭐ 4 - Very Good</option>
+                    <option value="5" {% if review.rating == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ 5 - Excellent</option>
+                </select>
+            </div>
+
+            <div class="review-edit-field">
+                <label for="comment">Your Comment</label>
+
+                <textarea
+                    name="comment"
+                    id="comment"
+                    placeholder="Write your review..."
+                    required
+                >{{ review.comment }}</textarea>
+            </div>
+
+            <div class="review-edit-actions">
+                <button type="submit" class="review-update-button">
+                    Update Review →
+                </button>
+
+                <a href="{% url 'product_detail' review.product.id %}"
+                   class="review-cancel-button">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+{% endblock %}

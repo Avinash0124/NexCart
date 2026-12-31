@@ -1,0 +1,76 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order Confirmed | NexCart{% endblock %}
+
+{% block content %}
+<section class="success-page">
+    <div class="success-card">
+
+        <div class="success-icon">
+            <span>✓</span>
+        </div>
+
+        <span class="success-eyebrow">ORDER CONFIRMED</span>
+
+        <h1>Thank you for your order<span>.</span></h1>
+
+        <p class="success-message">
+            Your order has been received successfully.
+            We appreciate you shopping with NexCart.
+        </p>
+
+        <div class="success-order-id">
+            <span>ORDER NUMBER</span>
+            <strong>#{{ order.id }}</strong>
+        </div>
+
+        <div class="success-details">
+            <h2>Order Details</h2>
+
+            <div class="success-detail-row">
+                <span>Order Status</span>
+                <strong>{{ order.status }}</strong>
+            </div>
+
+            <div class="success-detail-row">
+                <span>Customer</span>
+                <strong>{{ order.customer_name }}</strong>
+            </div>
+
+            <div class="success-detail-row">
+                <span>Email</span>
+                <strong>{{ order.email }}</strong>
+            </div>
+
+            <div class="success-detail-row">
+                <span>Phone</span>
+                <strong>{{ order.phone }}</strong>
+            </div>
+
+            <div class="success-detail-row address-row">
+                <span>Delivery Address</span>
+                <strong>{{ order.address }}</strong>
+            </div>
+
+            <div class="success-detail-row">
+                <span>Order Date</span>
+                <strong>{{ order.created_at }}</strong>
+            </div>
+
+            <div class="success-total-row">
+                <span>Total Amount</span>
+                <strong>₹{{ order.total_amount }}</strong>
+            </div>
+        </div>
+
+        <a href="{% url 'home' %}" class="success-continue-button">
+            Continue Shopping →
+        </a>
+
+        <p class="success-footer-note">
+            Your order details are available in your order history.
+        </p>
+
+    </div>
+</section>
+{% endblock %}

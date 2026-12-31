@@ -1,0 +1,73 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Create Account | NexCart{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+
+    <div class="auth-card register-card">
+
+        <div class="auth-brand-mark">N</div>
+
+        <span class="auth-eyebrow">JOIN NEXCART</span>
+
+        <h1>Create Account<span>.</span></h1>
+
+        <p class="auth-description">
+            Create your account to save favourites and manage your orders.
+        </p>
+
+        <form method="POST" class="auth-form register-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="auth-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="auth-helptext">
+                            {{ field.help_text|safe }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <p class="auth-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+                <p class="auth-error">{{ error }}</p>
+            {% endfor %}
+
+            <button type="submit" class="auth-submit-button">
+                Create Account →
+            </button>
+
+        </form>
+
+        <div class="auth-divider">
+            <span>ALREADY A MEMBER?</span>
+        </div>
+
+        <p class="auth-switch">
+            Already have an account?
+            <a href="{% url 'login' %}">Sign in</a>
+        </p>
+
+        <a href="{% url 'home' %}" class="auth-back-link">
+            ← Back to shopping
+        </a>
+
+    </div>
+
+</section>
+{% endblock %}

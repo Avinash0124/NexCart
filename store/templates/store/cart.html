@@ -1,0 +1,154 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Shopping Cart | NexCart{% endblock %}
+
+{% block content %}
+<section class="cart-page">
+
+    <div class="cart-heading">
+        <div>
+            <span class="section-eyebrow">YOUR SELECTION</span>
+            <h1>Shopping Cart<span>.</span></h1>
+            <p>Review your items before checking out.</p>
+        </div>
+
+        {% if cart_items %}
+            <span class="cart-item-count">
+                {{ cart_count|default:0 }} items
+            </span>
+        {% endif %}
+    </div>
+
+    {% if cart_items %}
+
+        <div class="cart-layout">
+
+            <div class="cart-items">
+
+                {% for item in cart_items %}
+                    <article class="cart-item-card">
+
+                        <div class="cart-item-image">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image }}"
+                                     alt="{{ item.product.name }}">
+                            {% else %}
+                                <span>✦</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="cart-item-information">
+
+                            <div class="cart-item-heading">
+                                <div>
+                                    <span class="cart-item-category">
+                                        {{ item.product.category }}
+                                    </span>
+
+                                    <h3>{{ item.product.name }}</h3>
+                                </div>
+
+                                <strong class="cart-item-price">
+                                    ₹{{ item.subtotal }}
+                                </strong>
+                            </div>
+
+                            <p class="cart-unit-price">
+                                ₹{{ item.product.price }} per item
+                            </p>
+
+                            <div class="cart-item-controls">
+
+                                <form action="{% url 'update_cart' item.product.id %}"
+                                      method="POST"
+                                      class="cart-quantity-form">
+
+                                    {% csrf_token %}
+
+                                    <label for="quantity-{{ item.product.id }}">
+                                        Quantity
+                                    </label>
+
+                                    <input type="number"
+                                           id="quantity-{{ item.product.id }}"
+                                           name="quantity"
+                                           value="{{ item.quantity }}"
+                                           min="1"
+                                           max="{{ item.product.stock }}"
+                                           required>
+
+                                    <button type="submit">
+                                        Update
+                                    </button>
+                                </form>
+
+                                <form action="{% url 'remove_from_cart' item.product.id %}"
+                                      method="POST">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="cart-remove-button">
+                                        Remove
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+                {% endfor %}
+
+                <a href="{% url 'home' %}" class="cart-continue-link">
+                    ← Continue Shopping
+                </a>
+
+            </div>
+
+            <aside class="cart-summary">
+
+                <span class="section-eyebrow">ORDER SUMMARY</span>
+
+                <h2>Summary</h2>
+
+                <div class="cart-summary-row">
+                    <span>Items</span>
+                    <span>{{ cart_count|default:0 }}</span>
+                </div>
+
+                <div class="cart-summary-row cart-summary-total">
+                    <strong>Total</strong>
+                    <strong>₹{{ total }}</strong>
+                </div>
+
+                <a href="{% url 'checkout' %}"
+                   class="cart-checkout-button">
+                    Proceed to Checkout →
+                </a>
+
+                <p class="cart-summary-note">
+                    Your order details will be reviewed before payment.
+                </p>
+
+            </aside>
+
+        </div>
+
+    {% else %}
+
+        <div class="cart-empty-state">
+            <div class="cart-empty-icon">🛒</div>
+            <h2>Your cart is empty.</h2>
+            <p>You haven't added anything to your cart yet.</p>
+
+            <a href="{% url 'home' %}" class="cart-shop-button">
+                Explore Products →
+            </a>
+        </div>
+
+    {% endif %}
+
+</section>
+{% endblock %}

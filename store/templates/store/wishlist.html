@@ -1,0 +1,102 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Wishlist | NexCart{% endblock %}
+
+{% block content %}
+<section class="wishlist-page">
+
+    <div class="wishlist-heading">
+        <div>
+            <span class="section-eyebrow">YOUR COLLECTION</span>
+            <h1>My Wishlist<span>.</span></h1>
+            <p>Your saved products, all in one place.</p>
+        </div>
+
+        <a href="{% url 'home' %}" class="wishlist-shop-button">
+            Explore Products →
+        </a>
+    </div>
+
+    <div class="wishlist-list">
+
+        {% for item in wishlist_items %}
+
+            <article class="wishlist-card">
+
+                <div class="wishlist-product-info">
+                    <span class="wishlist-product-label">SAVED PRODUCT</span>
+
+                    <h2>{{ item.product.name }}</h2>
+
+                    <p class="wishlist-description">
+                        {{ item.product.description }}
+                    </p>
+
+                    <strong class="wishlist-price">
+                        ₹{{ item.product.price|floatformat:2 }}
+                    </strong>
+
+                    {% if item.product.stock > 0 %}
+                        <span class="wishlist-stock available">
+                            <span></span>
+                            In Stock · {{ item.product.stock }} available
+                        </span>
+                    {% else %}
+                        <span class="wishlist-stock unavailable">
+                            <span></span>
+                            Currently Out of Stock
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="wishlist-actions">
+
+                    {% if item.product.stock > 0 %}
+
+                        <form method="POST"
+                              action="{% url 'add_to_cart' item.product.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="wishlist-cart-button">
+                                Add to Cart →
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <button type="button" class="wishlist-cart-button"
+                                disabled>
+                            Out of Stock
+                        </button>
+
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{% url 'remove_from_wishlist' item.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="wishlist-remove-button">
+                            Remove from Wishlist
+                        </button>
+                    </form>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="wishlist-empty">
+                <div class="wishlist-empty-icon">♡</div>
+                <h2>Your wishlist is empty</h2>
+                <p>Save products you like and they'll appear here.</p>
+
+                <a href="{% url 'home' %}" class="wishlist-shop-button">
+                    Start Shopping →
+                </a>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+{% endblock %}
